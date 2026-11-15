@@ -1,3 +1,6 @@
+# Prevent duplicate PATH entries
+typeset -U path PATH
+
 # Enable Powerlevel10k instant prompt. Should stay close to the top of ~/.zshrc.
 # Initialization code that may require console input (password prompts, [y/n]
 # confirmations, etc.) must go above this block; everything else may go below.
@@ -201,8 +204,13 @@ if command -v opencode &> /dev/null; then
 fi
 
 
-# Unity CLI (macOS/OSX only)
-if [[ "$(uname -s)" == "Darwin" ]] && [ -f "$HOME/.unity/env" ]; then
-    . "$HOME/.unity/env"
+# Unity CLI (macOS only)
+if [[ "$OSTYPE" == darwin* && -f "$HOME/.unity/env" ]]; then
+    source "$HOME/.unity/env"
 fi
-export PATH="$HOME/.local/bin:$PATH"
+
+# User-local executables (Linux / macOS)
+if [[ -d "$HOME/.local/bin" ]]; then
+    path=("$HOME/.local/bin" ${path:#"$HOME/.local/bin"})
+fi
+
