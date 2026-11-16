@@ -82,3 +82,12 @@ if [ -f ~/.docker_aliases ]; then
     . ~/.docker_aliases
 fi
 
+# eza aliases (list commands)
+if command -v claude &> /dev/null; then
+
+	alias claudef='claude --model fable'
+	alias claudeo='claude --model opus --effort medium'
+	alias claudes='claude --model sonnet --effort medium'
+	alias claudeh='claude --model haiku --effort medium'
+
+fi
