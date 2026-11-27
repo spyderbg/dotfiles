@@ -17,3 +17,7 @@ else
 endif
 
 
+if executable('rg')
+    let &grepprg = 'rg --vimgrep --smart-case --hidden --glob !.git'
+    set grepformat=%f:%l:%c:%m
+endif
