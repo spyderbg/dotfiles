@@ -214,3 +214,29 @@ if [[ -d "$HOME/.local/bin" ]]; then
     path=("$HOME/.local/bin" ${path:#"$HOME/.local/bin"})
 fi
 
+
+# On-demand local TTS using Piper
+speak() {
+  local model="$HOME/.local/share/piper-voices/en_US-lessac-medium.onnx"
+  local bin="$HOME/.local/bin/piper-tts"
+
+  # Stop playback if "speak stop" is passed
+  if [[ "$1" == "stop" ]]; then
+    pkill -f "piper-tts" 2>/dev/null
+    return 0
+  fi
+
+  # Stop any currently playing speech before starting new audio
+  pkill -f "piper-tts" 2>/dev/null
+
+  if [[ $# -gt 0 ]]; then
+    # Read text passed as arguments: speak "Hello world"
+    print -r -- "$*" | "$bin" --model "$model" --output_raw 2>/dev/null | aplay -r 22050 -f S16_LE -t raw - >/dev/null 2>&1 &!
+  elif [[ ! -t 0 ]]; then
+    # Read piped stdin: cat notes.txt | speak
+    "$bin" --model "$model" --output_raw 2>/dev/null | aplay -r 22050 -f S16_LE -t raw - >/dev/null 2>&1 &!
+  else
+    # No args and no pipe -> read X11 clipboard on demand: speak
+    xclip -o -selection clipboard 2>/dev/null | "$bin" --model "$model" --output_raw 2>/dev/null | aplay -r 22050 -f S16_LE -t raw - >/dev/null 2>&1 &!
+  fi
+}
