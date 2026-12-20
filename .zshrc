@@ -214,3 +214,6 @@ if [[ -d "$HOME/.local/bin" ]]; then
     path=("$HOME/.local/bin" ${path:#"$HOME/.local/bin"})
 fi
 
+
+# Unity CLI
+. "/Users/spyder/.unity/env"
