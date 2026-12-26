@@ -1,3 +1,28 @@
+## Ctrl/Cmd swap on Apple keyboards
+
+`.Xmodmap` only maps Caps Lock to Escape. The Ctrl/Cmd swap is done by the
+keyboard driver (`hid_apple`), so it also works on Wayland and in the console.
+
+Don't swap these keys in `.Xmodmap`: it turns keycode 37 into Super, so apps that
+simulate `Ctrl+V` (such as Hex dictation) send `Super+V` instead.
+
+Turn it on now:
+
+```bash
+echo 1 | sudo tee /sys/module/hid_apple/parameters/swap_ctrl_cmd
+```
+
+Keep it after a restart:
+
+```bash
+echo 'options hid_apple swap_ctrl_cmd=1' | sudo tee /etc/modprobe.d/hid_apple.conf
+sudo update-initramfs -u
+```
+
+This only affects Apple keyboards.
+
+## Loading `.Xmodmap` at login
+
 If you want `xmodmap ~/.Xmodmap` to run automatically at login (similar to how a cron `@reboot` job works), there are several options.
 
 ### Option 1: Startup Applications (recommended for desktop sessions)
